@@ -47,7 +47,11 @@ def main():
             break
         turn = ("Пользователь: " + user_text + "\nQbety: ").encode("utf-8")
         budget = max(0, config.block_size - len(system_bytes) - len(turn))
-        prompt = system_bytes + history[-budget:] + turn
+        history_tail = history[-budget:] if budget else b""
+        prompt = system_bytes + history_tail + turn
+        if len(prompt) > config.block_size:
+            # Preserve the latest user request when an unusually long message arrives.
+            prompt = (system_bytes + turn[-max(0, config.block_size-len(system_bytes)):])[-config.block_size:]
         prompt = prompt[-config.block_size:]
         ids = torch.tensor([list(prompt)], dtype=torch.long, device=device)
         with torch.no_grad():
