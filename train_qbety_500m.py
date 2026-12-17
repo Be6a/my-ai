@@ -32,7 +32,7 @@ def get_batch(data, batch_size, block_size, device):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--data", default="qbety_corpus.txt")
+    p.add_argument("--data", default="data_demo.txt")
     p.add_argument("--out", default="checkpoints/qbety_500m.pt")
     p.add_argument("--steps", type=int, default=100)
     p.add_argument("--batch-size", type=int, default=1)
@@ -63,6 +63,8 @@ def main():
     print(f"Parameters: {params:,} ({params/1e6:.2f}M)")
     print("Initialization: random weights, no pretrained base model.")
     print("WARNING: 500M CPU training is exceptionally slow and memory intensive.")
+    if corpus_bytes < 10_000_000:
+        print("WARNING: corpus is under 10 MB. The included data_demo.txt is only for a smoke test, not meaningful language training.")
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.1)
     output = Path(args.out)
