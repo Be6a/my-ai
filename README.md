@@ -23,7 +23,7 @@ Qbety — экспериментальный русскоязычный ИИ д�
 
 Byte-level токенизация позволяет кодировать русский язык без отдельного словаря токенов, но менее эффективна по длине контекста, чем BPE.
 
-## Получить проект
+## Обучить на GPU в Google Colab\n\nОткрой [Qbety_500M_Training.ipynb](https://colab.research.google.com/github/Be6a/my-ai/blob/main/Qbety_500M_Training.ipynb). В Colab выбери Runtime → Change runtime type → GPU, подключи Google Drive и укажи большой UTF-8 корпус. Ноутбук сохраняет checkpoint в `MyDrive/Qbety/qbety_500m.pt`. Короткий прогон — только проверка, не полноценное обучение.\n\n## Получить проект
 
 Нажми **Code → Download ZIP** или скачай [архив проекта](https://github.com/Be6a/my-ai/archive/refs/heads/main.zip).
 
