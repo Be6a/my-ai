@@ -44,6 +44,7 @@ def main():
     p.add_argument("--save-optimizer", action="store_true", help="Include AdamW state in checkpoint; uses several extra GB.")
     p.add_argument("--allow-cpu", action="store_true")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--checkpoint-fp16", action="store_true", help="Save model weights in FP16 to halve checkpoint size.")
     args = p.parse_args()
 
     if min(args.steps, args.batch_size, args.grad_accum, args.block_size, args.save_every, args.threads) < 1:
@@ -110,8 +111,15 @@ def main():
                 vx, vy = get_batch(val_data, 1, args.block_size, device)
                 _, val_loss = model(vx, vy)
             model.train()
+            model_state = model.state_dict()
+            if args.checkpoint_fp16:
+                model_state = {
+                    key: (value.detach().to(dtype=torch.float16, device="cpu")
+                          if value.is_floating_point() else value.detach().cpu())
+                    for key, value in model_state.items()
+                }
             checkpoint = {
-                "model": model.state_dict(),
+                "model": model_state,
                 "config": config.__dict__,
                 "step": step,
                 "parameters": params,
