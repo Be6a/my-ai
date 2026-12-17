@@ -41,6 +41,7 @@ def main():
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--save-every", type=int, default=10)
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--save-optimizer", action="store_true", help="Include AdamW state in checkpoint; uses several extra GB.")
     p.add_argument("--allow-cpu", action="store_true")
     p.add_argument("--threads", type=int, default=4)
     args = p.parse_args()
@@ -109,16 +110,18 @@ def main():
                 vx, vy = get_batch(val_data, 1, args.block_size, device)
                 _, val_loss = model(vx, vy)
             model.train()
-            torch.save({
+            checkpoint = {
                 "model": model.state_dict(),
-                "optimizer": optimizer.state_dict(),
                 "config": config.__dict__,
                 "step": step,
                 "parameters": params,
                 "corpus_bytes": corpus_bytes,
                 "system_prompt": Path("system_prompt.txt").read_text(encoding="utf-8"),
                 "note": "Qbety initialized and trained from random weights on the provided corpus."
-            }, output)
+            }
+            if args.save_optimizer:
+                checkpoint["optimizer"] = optimizer.state_dict()
+            torch.save(checkpoint, output)
             print(f"step {step} | train loss {total_loss:.4f} | val loss {val_loss.item():.4f} | {time.time()-started:.1f}s")
             print(f"Checkpoint: {output.resolve()}")
     print("Run completed. Checkpoint is not guaranteed to be a capable conversational model.")
